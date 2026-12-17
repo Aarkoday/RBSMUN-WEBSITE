@@ -1,7 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import WebGLBackground from '../components/WebGLBackground.jsx';
-import { REGISTRATION_URL } from '../data/site-config';
+import { REGISTRATION_URL, CONFERENCE_HANDBOOK_URL } from '../data/site-config';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
 // TOGGLE: Set to true to display the "Coming Soon" screen.
@@ -72,6 +72,18 @@ const showComingSoon = false;
                         <div class="conf-agenda-dynamic">
                             <p class="conf-hero-venue">Rato Bangala School &nbsp;&middot;&nbsp; Patan Dhoka, Lalitpur, Nepal</p>
                             <p class="conf-hero-date">18 – 20 December 2026</p>
+                            <div style="margin-top: 1rem;">
+                                <a
+                                    href={CONFERENCE_HANDBOOK_URL || "#"}
+                                    target={CONFERENCE_HANDBOOK_URL ? "_blank" : "_self"}
+                                    class="btn btn-primary handbook-btn"
+                                    data-has-guide={CONFERENCE_HANDBOOK_URL ? "true" : "false"}
+                                    data-default-label="Conference Handbook"
+                                    style="padding: 0.75rem 1.5rem; font-size: 0.95rem;"
+                                >
+                                    Conference Handbook
+                                </a>
+                            </div>
                         </div>
                         <h2 class="section-title">Event <span class="text-gradient">Schedule</span></h2>
                     </div>
@@ -960,9 +972,35 @@ const showComingSoon = false;
             document.body.classList.remove("is-scrolled");
         }
     };
+    const initHandbookBtn = () => {
+        document.querySelectorAll(".handbook-btn").forEach((btn) => {
+            if (btn.getAttribute("data-has-guide") === "false") {
+                if ((btn as any).__guideBound) return;
+                (btn as any).__guideBound = true;
+
+                let timeout: any = null;
+                btn.addEventListener("click", (e) => {
+                    e.preventDefault();
+                    if (btn.textContent?.trim() === "Coming Soon") return;
+
+                    btn.textContent = "Coming Soon";
+
+                    if (timeout) clearTimeout(timeout);
+                    timeout = setTimeout(() => {
+                        btn.textContent =
+                            btn.getAttribute("data-default-label") ||
+                            "Conference Handbook";
+                    }, 5000);
+                });
+            }
+        });
+    };
+
     window.addEventListener("scroll", handleScroll, { passive: true });
+    initHandbookBtn();
     document.addEventListener("astro:page-load", () => {
         handleScroll();
+        initHandbookBtn();
         window.addEventListener("scroll", handleScroll, { passive: true });
     });
 </script>

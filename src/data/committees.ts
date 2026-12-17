@@ -9,6 +9,7 @@ export const COMMITTEES = committeesData as {
     agenda?: string;
     email?: string;
     study_guide?: string;
+    crisis_guide?: string;
     group_position?: string;
     group_zoom?: number;
 }[];

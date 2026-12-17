@@ -120,10 +120,29 @@ if (hasCabinets) {
                         data-has-guide={committee.study_guide
                             ? "true"
                             : "false"}
+                        data-default-label="Study Guide"
                         style="padding: 0.75rem 1.5rem; font-size: 0.95rem;"
                     >
                         Study Guide
                     </a>
+                    {
+                        committee.id === "jcc" && (
+                            <a
+                                href={committee.crisis_guide || "#"}
+                                target={committee.crisis_guide
+                                    ? "_blank"
+                                    : "_self"}
+                                class="btn btn-primary study-guide-btn"
+                                data-has-guide={committee.crisis_guide
+                                    ? "true"
+                                    : "false"}
+                                data-default-label="Crisis Guide"
+                                style="padding: 0.75rem 1.5rem; font-size: 0.95rem;"
+                            >
+                                Crisis Guide
+                            </a>
+                        )
+                    }
                     <span
                         class="btn btn-glass"
                         style="padding: 0.75rem 1.5rem; font-size: 0.95rem; cursor: default; pointer-events: none; opacity: 0.85;"
@@ -407,7 +426,9 @@ if (hasCabinets) {
 
                         if (timeout) clearTimeout(timeout);
                         timeout = setTimeout(() => {
-                            btn.textContent = "Study Guide";
+                            btn.textContent =
+                                btn.getAttribute("data-default-label") ||
+                                "Study Guide";
                         }, 5000);
                     });
                 }
