@@ -2,6 +2,8 @@
 import Layout from "../layouts/Layout.astro";
 import WebGLBackground from "../components/WebGLBackground.jsx";
 import { REGISTRATION_URL } from "../data/site-config";
+import ipcArticles from "../data/ipc-articles.json";
+const articles = ipcArticles as { title: string; pdf: string }[];
 const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 ---
 
@@ -404,6 +406,54 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
             </div>
         </div>
 
+        {articles.length > 0 && (
+        <section class="section ipc-section" id="ipc">
+            <div class="container">
+                <div class="section-header" data-anim="reveal">
+                    <p class="section-eyebrow">International Press Corps</p>
+                    <h2 class="section-title">
+                        From our <span class="text-gradient">IPC</span>
+                    </h2>
+                </div>
+                <div class="ipc-scroll-track" data-anim="morph-in">
+                    {
+                        articles.map((article) => {
+                            const hasPdf = Boolean(article.pdf);
+                            const pdfHref = hasPdf
+                                ? article.pdf.startsWith("http")
+                                    ? article.pdf
+                                    : `${base}${article.pdf.startsWith("/") ? article.pdf : `/${article.pdf}`}`
+                                : "#";
+                            return (
+                                <a
+                                    href={pdfHref}
+                                    target={hasPdf ? "_blank" : "_self"}
+                                    rel={hasPdf ? "noopener noreferrer" : undefined}
+                                    class="glass-card ipc-article-card"
+                                    data-has-pdf={hasPdf ? "true" : "false"}
+                                >
+                                    <div class="card-glow"></div>
+                                    <div class="ipc-card-bg" aria-hidden="true"></div>
+                                    <div class="ipc-card-content">
+                                        <span class="ipc-card-eyebrow">
+                                            IPC Publication
+                                        </span>
+                                        <h3 class="ipc-card-title">
+                                            {article.title}
+                                        </h3>
+                                    </div>
+                                    <span class="ipc-card-action">
+                                        Read Issue →
+                                    </span>
+                                </a>
+                            );
+                        })
+                    }
+                </div>
+            </div>
+        </section>
+        )}
+
         <section class="section cta-section" id="register">
             <div class="cta-glass-backdrop"></div>
             <div class="container">
@@ -492,6 +542,128 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 
         .letter-text-col .letter-text {
             max-width: none;
+        }
+
+        .ipc-scroll-track {
+            display: flex;
+            gap: 1.5rem;
+            overflow-x: auto;
+            scroll-snap-type: x mandatory;
+            padding: 0.5rem 0.25rem 1.5rem;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(255, 255, 255, 0.22) transparent;
+        }
+
+        .ipc-scroll-track::-webkit-scrollbar {
+            height: 6px;
+        }
+
+        .ipc-scroll-track::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.04);
+            border-radius: 999px;
+        }
+
+        .ipc-scroll-track::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.22);
+            border-radius: 999px;
+        }
+
+        .ipc-scroll-track::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.35);
+        }
+
+        .ipc-article-card {
+            position: relative;
+            overflow: hidden;
+            flex: 0 0 clamp(260px, 28vw, 320px);
+            min-height: 230px;
+            scroll-snap-align: start;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 1.5rem;
+            padding: 2rem;
+            text-decoration: none;
+            color: inherit;
+            cursor: pointer;
+        }
+
+        .ipc-card-bg {
+            position: absolute;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            overflow: hidden;
+            color: var(--text-primary);
+            opacity: 0.18;
+            transition:
+                opacity 0.35s ease,
+                transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+            -webkit-mask-image: linear-gradient(
+                180deg,
+                rgba(0, 0, 0, 0.95) 0%,
+                rgba(0, 0, 0, 0.55) 55%,
+                rgba(0, 0, 0, 0.85) 100%
+            );
+            mask-image: linear-gradient(
+                180deg,
+                rgba(0, 0, 0, 0.95) 0%,
+                rgba(0, 0, 0, 0.55) 55%,
+                rgba(0, 0, 0, 0.85) 100%
+            );
+        }
+
+        .ipc-card-bg :global(svg) {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        .ipc-article-card:hover .ipc-card-bg {
+            opacity: 0.32;
+            transform: scale(1.04);
+        }
+
+        .ipc-card-content {
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .ipc-card-eyebrow {
+            font-family: var(--font-heading);
+            font-size: 0.72rem;
+            font-weight: 600;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: var(--text-ghost);
+        }
+
+        .ipc-card-title {
+            font-family: var(--font-display);
+            font-size: clamp(1.3rem, 2.2vw, 1.6rem);
+            font-weight: 700;
+            line-height: 1.25;
+            color: var(--text-primary);
+            margin: 0;
+        }
+
+        .ipc-card-action {
+            position: relative;
+            z-index: 1;
+            font-family: var(--font-heading);
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: var(--accent-primary);
+            letter-spacing: 0.03em;
+            transition: transform 0.25s ease;
+        }
+
+        .ipc-article-card:hover .ipc-card-action {
+            transform: translateX(4px);
         }
 
         @media (max-width: 768px) {
@@ -621,6 +793,177 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
         }
 
         document.addEventListener("astro:page-load", initCountdown);
+
+        function buildRandomNewspaperSvg(seedIndex: number) {
+            const pick = <T,>(arr: T[]): T =>
+                arr[Math.floor(Math.random() * arr.length)];
+            const rand = (min: number, max: number) =>
+                min + Math.random() * (max - min);
+
+            const cols = pick([2, 3, 3, 4]);
+            const padX = 16;
+            const totalW = 320 - padX * 2;
+            const gutter = 10;
+            const colW = (totalW - gutter * (cols - 1)) / cols;
+
+            const mastheadLabels = [
+                "VOL. XXI • DISPATCH",
+                "THE DAILY CHRONICLE",
+                "PRESS CORPS EDITION",
+                "SPECIAL BULLETIN",
+                "THE GLOBAL OBSERVER",
+                "MORNING GAZETTE",
+                "RBS PRESS BUREAU",
+            ];
+            const stamps = ["PRESS", "EXTRA", "ISSUE", "EDITION", "ARCHIVE", "BRIEF"];
+            const masthead = pick(mastheadLabels);
+            const stamp = pick(stamps);
+            const sheetTilt = rand(-2.8, 2.8).toFixed(2);
+            const stampRot = rand(-15, 15).toFixed(1);
+            const stampX = rand(180, 245).toFixed(1);
+            const stampY = rand(150, 195).toFixed(1);
+            const patternId = `np-dots-${seedIndex}-${Math.floor(Math.random() * 100000)}`;
+
+            // Feature block placement (photo or quote box)
+            const featureCol = Math.floor(Math.random() * cols);
+            const featureSpan = cols >= 3 && Math.random() > 0.45 ? 2 : 1;
+            const clampedFeatureCol = Math.min(featureCol, cols - featureSpan);
+            const featureTop = Math.random() > 0.5 ? 54 : 112;
+            const featureH = rand(46, 66);
+            const featureIsPhoto = Math.random() > 0.35;
+
+            let svgParts: string[] = [];
+
+            // Halftone pattern definition
+            svgParts.push(
+                `<defs><pattern id="${patternId}" width="6" height="6" patternUnits="userSpaceOnUse">` +
+                    `<circle cx="2" cy="2" r="1.1" fill="currentColor" opacity="0.45"/>` +
+                    `</pattern></defs>`,
+            );
+
+            svgParts.push(
+                `<g transform="rotate(${sheetTilt} 160 120)">`,
+            );
+
+            // Masthead rules & header
+            svgParts.push(
+                `<line x1="${padX}" y1="16" x2="${320 - padX}" y2="16" stroke="currentColor" stroke-width="1.6" opacity="0.7"/>`,
+                `<line x1="${padX}" y1="19" x2="${320 - padX}" y2="19" stroke="currentColor" stroke-width="0.6" opacity="0.45"/>`,
+                `<text x="${Math.random() > 0.5 ? padX : 160}" y="31" text-anchor="${Math.random() > 0.5 ? "start" : "middle"}" font-family="Georgia, serif" font-size="9" font-weight="700" letter-spacing="2.2" fill="currentColor" opacity="0.75">${masthead}</text>`,
+                `<line x1="${padX}" y1="36" x2="${320 - padX}" y2="36" stroke="currentColor" stroke-width="1" opacity="0.55"/>`,
+            );
+
+            // Optional wide headline bar across top
+            const hasTopBanner = Math.random() > 0.3;
+            const contentStartY = hasTopBanner ? 58 : 44;
+            if (hasTopBanner) {
+                const bannerW = (totalW * rand(0.65, 1)).toFixed(1);
+                svgParts.push(
+                    `<rect x="${padX}" y="42" width="${bannerW}" height="7" rx="1" fill="currentColor" opacity="0.65"/>`,
+                    `<rect x="${padX}" y="51.5" width="${(Number(bannerW) * rand(0.55, 0.85)).toFixed(1)}" height="3.5" rx="1" fill="currentColor" opacity="0.35"/>`,
+                );
+            }
+
+            // Column dividers
+            for (let c = 1; c < cols; c++) {
+                const divX = (padX + c * colW + (c - 0.5) * gutter).toFixed(1);
+                svgParts.push(
+                    `<line x1="${divX}" y1="${contentStartY}" x2="${divX}" y2="226" stroke="currentColor" stroke-width="0.6" opacity="0.28"/>`,
+                );
+            }
+
+            // Draw feature block (halftone photo or pull-quote)
+            const fX = padX + clampedFeatureCol * (colW + gutter);
+            const fW = colW * featureSpan + gutter * (featureSpan - 1);
+            const fY = Math.max(contentStartY + 2, featureTop);
+
+            if (featureIsPhoto) {
+                svgParts.push(
+                    `<rect x="${fX.toFixed(1)}" y="${fY.toFixed(1)}" width="${fW.toFixed(1)}" height="${featureH.toFixed(1)}" fill="url(#${patternId})" stroke="currentColor" stroke-width="0.9" opacity="0.7"/>`,
+                    `<line x1="${fX.toFixed(1)}" y1="${fY.toFixed(1)}" x2="${(fX + fW).toFixed(1)}" y2="${(fY + featureH).toFixed(1)}" stroke="currentColor" stroke-width="0.5" opacity="0.2"/>`,
+                );
+            } else {
+                svgParts.push(
+                    `<rect x="${fX.toFixed(1)}" y="${fY.toFixed(1)}" width="${fW.toFixed(1)}" height="${featureH.toFixed(1)}" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="3 2" opacity="0.55"/>`,
+                    `<rect x="${(fX + 6).toFixed(1)}" y="${(fY + 10).toFixed(1)}" width="${(fW - 14).toFixed(1)}" height="4" rx="1" fill="currentColor" opacity="0.5"/>`,
+                    `<rect x="${(fX + 6).toFixed(1)}" y="${(fY + 18).toFixed(1)}" width="${(fW * 0.72).toFixed(1)}" height="4" rx="1" fill="currentColor" opacity="0.45"/>`,
+                    `<rect x="${(fX + 6).toFixed(1)}" y="${(fY + 26).toFixed(1)}" width="${(fW * 0.55).toFixed(1)}" height="3" rx="1" fill="currentColor" opacity="0.35"/>`,
+                );
+            }
+
+            // Fill columns with randomized newsprint text lines
+            for (let c = 0; c < cols; c++) {
+                const x = padX + c * (colW + gutter);
+                let y = contentStartY + 4;
+                const coversCol =
+                    c >= clampedFeatureCol && c < clampedFeatureCol + featureSpan;
+
+                while (y < 224) {
+                    if (coversCol && y + 6 > fY - 3 && y < fY + featureH + 5) {
+                        y = fY + featureH + 7;
+                        continue;
+                    }
+
+                    // Occasional subheadline inside column
+                    if (Math.random() < 0.14 && y < 205) {
+                        const subW = colW * rand(0.6, 0.95);
+                        svgParts.push(
+                            `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${subW.toFixed(1)}" height="4.2" rx="0.8" fill="currentColor" opacity="0.55"/>`,
+                        );
+                        y += 8;
+                        continue;
+                    }
+
+                    const lineW = colW * rand(0.58, 1);
+                    svgParts.push(
+                        `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${lineW.toFixed(1)}" height="2.2" rx="0.6" fill="currentColor" opacity="${rand(0.22, 0.42).toFixed(2)}"/>`,
+                    );
+                    y += Math.random() < 0.16 ? 8 : 5.2;
+                }
+            }
+
+            // Randomized ink stamp
+            svgParts.push(
+                `<g transform="translate(${stampX}, ${stampY}) rotate(${stampRot})" opacity="0.55">`,
+                `<rect x="0" y="0" width="54" height="20" rx="2" fill="none" stroke="currentColor" stroke-width="1.3"/>`,
+                `<text x="27" y="13.5" text-anchor="middle" font-family="monospace" font-size="9" font-weight="700" letter-spacing="1.6" fill="currentColor">${stamp}</text>`,
+                `</g>`,
+            );
+
+            svgParts.push(`</g>`);
+
+            return `<svg viewBox="0 0 320 240" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">${svgParts.join("")}</svg>`;
+        }
+
+        function initIpcCards() {
+            document.querySelectorAll(".ipc-article-card").forEach((card, idx) => {
+                const bgEl = card.querySelector(".ipc-card-bg");
+                if (bgEl && !(bgEl as any).__npGenerated) {
+                    (bgEl as any).__npGenerated = true;
+                    bgEl.innerHTML = buildRandomNewspaperSvg(idx);
+                }
+
+                if (card.getAttribute("data-has-pdf") === "false") {
+                    if ((card as any).__ipcBound) return;
+                    (card as any).__ipcBound = true;
+
+                    const actionEl = card.querySelector(".ipc-card-action");
+                    let timeout: any = null;
+                    card.addEventListener("click", (e) => {
+                        e.preventDefault();
+                        if (!actionEl || actionEl.textContent?.trim() === "Coming Soon") return;
+
+                        actionEl.textContent = "Coming Soon";
+                        if (timeout) clearTimeout(timeout);
+                        timeout = setTimeout(() => {
+                            actionEl.textContent = "Read Issue →";
+                        }, 5000);
+                    });
+                }
+            });
+        }
+        document.addEventListener("astro:page-load", initIpcCards);
+        initIpcCards();
         // Fallback for initial load
         if (
             document.readyState === "complete" ||
